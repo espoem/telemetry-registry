@@ -3,7 +3,7 @@ import uuid
 
 from sqlalchemy import select
 
-from telemetry_registry.db import async_session_factory
+from telemetry_registry.db import async_session_factory, engine
 from telemetry_registry.models import Site
 
 
@@ -18,6 +18,7 @@ async def _round_trip() -> str:
         stored_name = site.name
         await session.delete(site)
         await session.commit()
+    await engine.dispose()
     return stored_name
 
 
