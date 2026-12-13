@@ -31,8 +31,8 @@ jobs:
                     --health-timeout 3s
                     --health-retries 10
         steps:
-            - uses: actions/checkout@v4
-            - uses: jdx/mise-action@v2
+            - uses: actions/checkout@v7
+            - uses: jdx/mise-action@v5
             - run: mise exec -- uv sync --locked --python-preference system
             - run: mise exec -- uv run ruff check .
             - run: mise exec -- uv run ruff format --check .
