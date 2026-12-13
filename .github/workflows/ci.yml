@@ -1,0 +1,42 @@
+name: CI
+
+on:
+    push:
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    ci:
+        name: CI
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        services:
+            db:
+                image: postgres:17-alpine
+                env:
+                    POSTGRES_USER: telemetry
+                    POSTGRES_PASSWORD: telemetry
+                    POSTGRES_DB: telemetry_registry
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"
+                    --health-interval 5s
+                    --health-timeout 3s
+                    --health-retries 10
+        steps:
+            - uses: actions/checkout@v4
+            - uses: jdx/mise-action@v2
+            - run: mise exec -- uv sync --locked --python-preference system
+            - run: mise exec -- uv run ruff check .
+            - run: mise exec -- uv run ruff format --check .
+            - run: mise exec -- uv run alembic upgrade head
+            - run: mise exec -- uv run alembic downgrade base
+            - run: mise exec -- uv run alembic upgrade head
+            - run: mise exec -- uv run pytest -q
