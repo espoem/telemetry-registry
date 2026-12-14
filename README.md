@@ -31,6 +31,11 @@ Endpoints:
 - The package is flat because this repository is one service. A service layer can be extracted when a second consumer needs the same operations.
 - Compose credentials are local development defaults only.
 
+## Documentation
+
+- [Architecture](docs/architecture.md) covers the components, the data model and the idempotent telemetry write.
+- [Runbook](docs/runbook.md) covers starting and stopping the service, smoke tests, migrations and troubleshooting.
+
 ## Checks
 
     mise exec -- uv run ruff check .
